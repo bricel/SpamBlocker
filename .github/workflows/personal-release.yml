@@ -82,6 +82,9 @@ jobs:
             apksigner verify --print-certs ./spamblocker-bricel.apk >/dev/null
           fi
 
+      - name: Fail if SMS or listener triggers are in the release APK
+        run: bash scripts/check-call-only-apk.sh ./spamblocker-bricel.apk
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:

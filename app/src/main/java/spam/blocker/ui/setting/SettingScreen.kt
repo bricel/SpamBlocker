@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import spam.blocker.CallOnly
 import spam.blocker.G
 import spam.blocker.R
 import spam.blocker.service.checker.IChecker
@@ -216,7 +217,9 @@ fun SettingScreen() {
                             Contacts()
                             Stir()
                             SpamDB()
-                            LocalAI()
+                            if (!CallOnly.enabled) {
+                                LocalAI()
+                            }
                             RepeatedCall()
                             Dialed()
                             Answered()
@@ -237,7 +240,9 @@ fun SettingScreen() {
                             ContactsSummary()
                             StirSummary()
                             SpamDBSummary()
-                            LocalAISummary()
+                            if (!CallOnly.enabled) {
+                                LocalAISummary()
+                            }
                             RepeatedCallSummary()
                             DialedSummary()
                             AnsweredSummary()
@@ -265,9 +270,9 @@ fun SettingScreen() {
                     content = {
                         Column {
                             // NumberRule / ContentRule / QuickCopy
-                            listOf<RegexViewModel>(
+                            listOfNotNull<RegexViewModel>(
                                 G.NumberRuleVM,
-                                G.ContentRuleVM,
+                                if (CallOnly.enabled) null else G.ContentRuleVM,
                                 G.QuickCopyRuleVM,
                             ).forEach { vm ->
                                 vm.reloadOptions(ctx)
@@ -284,28 +289,34 @@ fun SettingScreen() {
                                 }
                             }
 
-                            // Push Alert
-                            LaunchedEffect(true) { PushAlertViewModel.reloadDbAndOptions(ctx) }
-                            PushAlertHeader()
-                            AnimatedVisibleV(!PushAlertViewModel.listCollapsed.value) {
-                                PushAlertList()
+                            if (!CallOnly.enabled) {
+                                // Push Alert
+                                LaunchedEffect(true) { PushAlertViewModel.reloadDbAndOptions(ctx) }
+                                PushAlertHeader()
+                                AnimatedVisibleV(!PushAlertViewModel.listCollapsed.value) {
+                                    PushAlertList()
+                                }
+
+                                // SMS Alert
+                                SmsAlert()
+
+                                // SMS Bomb
+                                SmsBomb()
                             }
-
-                            // SMS Alert
-                            SmsAlert()
-
-                            // SMS Bomb
-                            SmsBomb()
                         }
                     },
                     contentCollapsed = {
                         FlowRowSpaced(4) {
                             RegexSummary(G.NumberRuleVM)
-                            RegexSummary(G.ContentRuleVM)
+                            if (!CallOnly.enabled) {
+                                RegexSummary(G.ContentRuleVM)
+                            }
                             RegexSummary(G.QuickCopyRuleVM)
-                            PushAlertSummary(PushAlertViewModel)
-                            SmsAlertSummary()
-                            SmsBombSummary()
+                            if (!CallOnly.enabled) {
+                                PushAlertSummary(PushAlertViewModel)
+                                SmsAlertSummary()
+                                SmsBombSummary()
+                            }
                         }
                     }
                 )

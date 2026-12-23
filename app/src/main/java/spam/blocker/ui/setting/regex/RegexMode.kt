@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.unit.sp
+import spam.blocker.CallOnly
 import spam.blocker.G
 import spam.blocker.R
 import spam.blocker.db.Notification.CHANNEL_HIGH
@@ -271,7 +272,7 @@ object RegexMode {
                             onCheckChange = { state.applyToCall.value = it },
                         )
                     }
-                    AnimatedVisibility(!forCNAP) {
+                    AnimatedVisibility(!forCNAP && !CallOnly.enabled) {
                         CheckBox(checked = state.applyToSms.value,
                             label = { GreyLabel(Str(R.string.sms)) },
                             onCheckChange = { state.applyToSms.value = it })

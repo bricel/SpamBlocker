@@ -7,6 +7,8 @@ This repository is Brice's personal fork of [aj3423/SpamBlocker](https://github.
 
 The personal APK uses application id `io.github.bricel.spamblocker` and launcher name **SpamBlocker (Brice)**, so it installs next to the official SpamBlocker app. The Kotlin namespace stays `spam.blocker`.
 
+This personal build is **call-only**. The release manifest does not declare `READ_SMS`, `RECEIVE_SMS`, `SEND_SMS`, `RECEIVE_MMS`, a notification listener, or an accessibility service, so a browser/file-manager install is not blocked by Play Protect's internet-sideload rule for those triggers. SMS/MMS screening, SMS history, SMS content rules, SMS Alert, SMS Bomb, Local AI, Push Alert, auto SMS reply, and SMS throttling are hidden. Call blocking, silencing, contacts, call history, the spam database, CSV import, and the Israeli starter filters stay available. Repeated-call and dialed-number still work from the call log; their "include SMS" switches are hidden. Push Alert and SMS Alert will no longer allow a call that those features previously let through.
+
 On a fresh install, Israeli starter filters are added as ordinary number rules. You can edit, disable (uncheck Call/SMS), or delete them. They are not added again after you delete them, and an app update does not rewrite rules you already have. The optional "silence unknown foreign numbers" rule is omitted because of overseas business calls.
 
 Saved contacts ring only after **Contacts** is turned on **and** the Contacts permission is granted. Until then, a saved contact can still be blocked or silenced by a matching prefix rule. Contacts allow defaults to priority 10; starter block rules use 5 and silence rules use 3. Silenced calls still appear as missed calls.
@@ -25,7 +27,7 @@ Saved contacts ring only after **Contacts** is turned on **and** the Contacts pe
 2. Either push a tag such as `v5.21-personal.1`, or open **Actions → personal-release → Run workflow**.
 3. The workflow builds a signed release APK with the repo secrets `ANDROID_SIGNING_KEY`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`, then publishes it to this fork's GitHub Releases.
 
-`ANDROID_SIGNING_KEY` is the PKCS12 keystore encoded as base64, same as upstream. Pull request checks run unit tests and a debug build and do not need those secrets.
+`ANDROID_SIGNING_KEY` is the PKCS12 keystore encoded as base64, same as upstream. Pull request checks run unit tests and a debug build and do not need those secrets. Both the pull request check and the release workflow fail if the built APK declares SMS/MMS permissions, a notification listener, or an accessibility service.
 
 
 <p>

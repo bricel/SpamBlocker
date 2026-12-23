@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import spam.blocker.CallOnly
 import spam.blocker.G
 import spam.blocker.R
 import spam.blocker.ui.M
@@ -87,6 +88,7 @@ fun RepeatedCall() {
                     leadingIconId = R.drawable.ic_repeat,
                 )
 
+                if (!CallOnly.enabled) {
                 LabeledRow(
                     R.string.include_sms,
                     content = {
@@ -108,6 +110,7 @@ fun RepeatedCall() {
                         }
                     }
                 )
+                }
             }
         }
     )

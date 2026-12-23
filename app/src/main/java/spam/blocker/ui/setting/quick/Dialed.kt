@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import spam.blocker.CallOnly
 import spam.blocker.G
 import spam.blocker.R
 import spam.blocker.ui.setting.LabeledRow
@@ -60,6 +61,7 @@ fun Dialed() {
                 )
             }
 
+            if (!CallOnly.enabled) {
             LabeledRow(
                 R.string.include_sms,
                 content = {
@@ -81,6 +83,7 @@ fun Dialed() {
                     }
                 }
             )
+            }
         })
 
     // Balloon text

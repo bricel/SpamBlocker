@@ -39,6 +39,12 @@ class App : Application() {
 
         G.initialize(this) // ~14ms
 
+        if (CallOnly.enabled) {
+            spf.Global(this).isSmsEnabled = false
+            spf.Global(this).isMmsEnabled = false
+            G.smsEnabled.value = false
+        }
+
         IsraelStarterRules.seedIfNeeded(this)
 
 //        registerCallStateReceiver()

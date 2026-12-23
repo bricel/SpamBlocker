@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import spam.blocker.CallOnly
 import spam.blocker.G
 import spam.blocker.R
 import spam.blocker.ui.M
@@ -136,7 +137,7 @@ class PermissionChain() {
         onResult: (Boolean) -> Unit
     ) {
         this.onResult = onResult
-        currList = ArrayList(permissions) // make a copy
+        currList = ArrayList(permissions.filterNot { CallOnly.isBlockedPermission(it.perm) })
         checkNext(ctx)
     }
 

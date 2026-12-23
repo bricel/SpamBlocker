@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
+import spam.blocker.CallOnly
 import spam.blocker.G
 import spam.blocker.R
 import spam.blocker.db.RegexRule
@@ -89,6 +90,7 @@ fun RegexSelectionList(
 
     val recs = remember {
         listOf(ForNumber, ForSms, ForQuickCopy)
+            .filter { forType -> !CallOnly.enabled || forType != ForSms }
             .flatMap { forType ->
                 ruleTableForType(forType).listAll(ctx)
                     .map { SelectionWrapper(forType = forType, rule = it) }

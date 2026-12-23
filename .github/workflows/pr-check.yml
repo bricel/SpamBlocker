@@ -24,3 +24,6 @@ jobs:
 
       - name: Debug APK (no signing secrets)
         run: ./gradlew assembleFdroidDebug
+
+      - name: Fail if SMS or listener triggers are in the APK
+        run: bash scripts/check-call-only-apk.sh app/build/outputs/apk/fdroid/debug/app-fdroid-debug.apk

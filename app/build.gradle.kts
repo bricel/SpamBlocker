@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.Test
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
@@ -30,8 +32,8 @@ android {
     defaultConfig {
         minSdk = 29
         targetSdk = 36
-        versionCode = 521
-        versionName = "5.21"
+        versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 521
+        versionName = System.getenv("VERSION_NAME") ?: "5.21"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -40,11 +42,11 @@ android {
     productFlavors {
         create("fdroid") {
             dimension = "market"
-            applicationId = "spam.blocker"
+            applicationId = "io.github.bricel.spamblocker"
         }
         create("googleplay") {
             dimension = "market"
-            applicationId = "spam.blocker.googleplay"
+            applicationId = "io.github.bricel.spamblocker.googleplay"
         }
     }
 
@@ -102,6 +104,10 @@ tasks.configureEach {
     }
 }
 
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
+}
+
 dependencies {
     implementation(libs.androidx.browser)
     implementation(libs.androidx.runtime)
@@ -126,6 +132,7 @@ dependencies {
 
     // testing
     testImplementation(libs.junit.jupiter)
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.mockk)

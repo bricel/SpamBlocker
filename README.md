@@ -1,6 +1,33 @@
 # SpamBlocker
 Android Call/SMS blocker. (Android 10+)
 
+This repository is Brice's personal fork of [aj3423/SpamBlocker](https://github.com/aj3423/SpamBlocker). The MIT license and original author credit are unchanged.
+
+## Personal build (install beside the official app)
+
+The personal APK uses application id `io.github.bricel.spamblocker` and launcher name **SpamBlocker (Brice)**, so it installs next to the official SpamBlocker app. The Kotlin namespace stays `spam.blocker`.
+
+On a fresh install, Israeli starter filters are added as ordinary number rules. You can edit, disable (uncheck Call/SMS), or delete them. They are not added again after you delete them, and an app update does not rewrite rules you already have. The optional "silence unknown foreign numbers" rule is omitted because of overseas business calls.
+
+Saved contacts ring only after **Contacts** is turned on **and** the Contacts permission is granted. Until then, a saved contact can still be blocked or silenced by a matching prefix rule. Contacts allow defaults to priority 10; starter block rules use 5 and silence rules use 3. Silenced calls still appear as missed calls.
+
+### Install on the phone
+
+1. On this fork, open **Actions**, enable workflows if GitHub asks, and allow **Read and write** workflow permissions so a release can be published.
+2. Publish a release (below), then download `spamblocker-bricel.apk` from **Releases**.
+3. On the phone, allow installs from the browser or Files app, open the APK, and install.
+4. Open **SpamBlocker (Brice)**, enable the app, set it as the caller ID / call screening app, and turn on **Contacts** (grant the permission) so saved numbers always ring.
+5. Later personal builds install over this one because each GitHub Actions run uses a higher `versionCode`.
+
+### Cut a new version
+
+1. Merge or commit the changes you want on `master`.
+2. Either push a tag such as `v5.21-personal.1`, or open **Actions → personal-release → Run workflow**.
+3. The workflow builds a signed release APK with the repo secrets `ANDROID_SIGNING_KEY`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`, then publishes it to this fork's GitHub Releases.
+
+`ANDROID_SIGNING_KEY` is the PKCS12 keystore encoded as base64, same as upstream. Pull request checks run unit tests and a debug build and do not need those secrets.
+
+
 <p>
   <img src="https://github.com/aj3423/SpamBlocker/assets/4710875/9d44afe7-2524-4b34-8bf3-ba285200bb5c" alt="SpamBlocker" height="90" />
 

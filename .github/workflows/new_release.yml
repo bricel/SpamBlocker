@@ -2,6 +2,7 @@
   on: workflow_dispatch
   jobs:
     build:
+      if: github.repository == 'aj3423/SpamBlocker'
       runs-on: ubuntu-latest
       steps:
         - uses: actions/checkout@v4

@@ -1,0 +1,26 @@
+name: pr-check
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Unit tests
+        run: ./gradlew testFdroidDebugUnitTest
+
+      - name: Debug APK (no signing secrets)
+        run: ./gradlew assembleFdroidDebug

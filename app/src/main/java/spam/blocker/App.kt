@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import android.content.Intent
 import spam.blocker.db.BotTable
+import spam.blocker.db.IsraelStarterRules
 import spam.blocker.db.SmsTable
 import spam.blocker.db.reScheduleBot
 import spam.blocker.service.bot.MyWorkManager
@@ -37,6 +38,8 @@ class App : Application() {
         Notification.ensureBuiltInChannels(this) // ~10ms
 
         G.initialize(this) // ~14ms
+
+        IsraelStarterRules.seedIfNeeded(this)
 
 //        registerCallStateReceiver()
     }

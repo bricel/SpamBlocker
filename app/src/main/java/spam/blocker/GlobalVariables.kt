@@ -59,7 +59,7 @@ object G {
             val spf = spf.Global(ctx)
             globallyEnabled.value = spf.isGloballyEnabled
             callEnabled.value = spf.isCallEnabled && Permission.callScreening.isGranted
-            smsEnabled.value = spf.isSmsEnabled && Permission.receiveSMS.isGranted
+            smsEnabled.value = !spam.blocker.CallOnly.enabled && spf.isSmsEnabled && Permission.receiveSMS.isGranted
             palette = Palette(ctx)
         }
 

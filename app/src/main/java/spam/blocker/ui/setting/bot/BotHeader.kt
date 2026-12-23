@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import spam.blocker.CallOnly
 import spam.blocker.G
 import spam.blocker.R
 import spam.blocker.db.Bot
@@ -133,7 +134,12 @@ fun BotHeader(
             },
             DividerItem(),
         )
-        ret += BotPresets.map { preset ->
+        ret += BotPresets.filter { preset ->
+            !CallOnly.enabled || (
+                preset.descId != R.string.sms_reply &&
+                    preset.descId != R.string.throttled_sms
+                )
+        }.map { preset ->
             LabelItem(
                 label = ctx.getString(preset.descId),
                 tooltip = preset.tooltip(ctx)

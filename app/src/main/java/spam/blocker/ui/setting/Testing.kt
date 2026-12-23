@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.buildAnnotatedString
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.launch
+import spam.blocker.CallOnly
 import spam.blocker.G
 import spam.blocker.R
 import spam.blocker.def.Def.ANDROID_12
@@ -164,10 +165,14 @@ fun TestDialog(
                 }
 
                 // Type   [Call, SMS]
-                LabeledRow(labelId = R.string.type) {
-                    RadioGroup(items = items, selectedIndex = vm.selectedType.intValue) { newSel ->
-                        vm.selectedType.intValue = newSel
+                if (!CallOnly.enabled) {
+                    LabeledRow(labelId = R.string.type) {
+                        RadioGroup(items = items, selectedIndex = vm.selectedType.intValue) { newSel ->
+                            vm.selectedType.intValue = newSel
+                        }
                     }
+                } else {
+                    vm.selectedType.intValue = 0
                 }
 
                 // SIM

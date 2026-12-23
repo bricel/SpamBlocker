@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import spam.blocker.CallOnly
 import spam.blocker.G
 import spam.blocker.R
 import spam.blocker.def.Def
@@ -49,12 +50,14 @@ fun GloballyEnabledSummaryIcons(
         if (G.callEnabled.value) C.teal200 else C.disabled,
         M.size(20.dp)
     )
+    if (!CallOnly.enabled) {
     ResImage(
         R.drawable.ic_sms,
         if (G.smsEnabled.value) C.teal200 else C.disabled,
         M.size(20.dp)
     )
-    if (G.smsEnabled.value) {
+    }
+    if (!CallOnly.enabled && G.smsEnabled.value) {
         ResImage(
             R.drawable.ic_mms,
             if (mmsEnabled) C.teal200 else C.disabled,
@@ -116,7 +119,7 @@ fun GloballyEnabled() {
     // Show warnings `onResume`
     // - double sms notification
     LifecycleResumeEffect(G.smsEnabled.value) {
-        if (G.smsEnabled.value) {
+        if (!CallOnly.enabled && G.smsEnabled.value) {
             if (Build.VERSION.SDK_INT >= Def.ANDROID_13) {
                 if (isDefaultSmsAppNotificationEnabled(ctx) && spfGlobal.isGloballyEnabled && spfGlobal.isSmsEnabled) {
                     if (!spfGlobal.isDoubleSMSWarningDismissed) {
@@ -195,6 +198,7 @@ fun GloballyEnabled() {
                         })
                     }
 
+                    if (!CallOnly.enabled) {
                     LabeledRow(
                         labelId = R.string.sms,
                         helpTooltip = Str(R.string.help_enable_for_sms).format(Str(R.string.warning_double_sms))
@@ -253,6 +257,7 @@ fun GloballyEnabled() {
                         helpTooltip = Str(R.string.help_rcs_message),
                         color = C.disabled,
                     ) {}
+                    }
                 }
             }
         }

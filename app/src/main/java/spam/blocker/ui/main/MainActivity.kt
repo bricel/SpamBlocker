@@ -28,6 +28,7 @@ import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import spam.blocker.BuildConfig
+import spam.blocker.CallOnly
 import spam.blocker.G
 import spam.blocker.R
 import spam.blocker.def.Def
@@ -78,7 +79,11 @@ class MainActivity : ComponentActivity() {
         // language
         Util.setLocale(ctx, spf.language)
 
-        val lastTab = spf.activeTab
+        val lastTab = if (CallOnly.enabled && spf.activeTab == Def.SMS_TAB_ROUTE) {
+            Def.CALL_TAB_ROUTE
+        } else {
+            spf.activeTab
+        }
 
         G.bottomBarVM = BottomBarViewModel(
             onTabSelected = { spf.activeTab = it },
@@ -94,41 +99,49 @@ class MainActivity : ComponentActivity() {
                     Def.SMS_TAB_ROUTE -> G.smsVM.markAllAsRead(this)
                 }
             },
-            tabItems = listOf(
-                TabItem(
-                    route = Def.CALL_TAB_ROUTE,
-                    label = ctx.resources.getString(R.string.call),
-                    icon = R.drawable.ic_call,
-                    isSelected = mutableStateOf(lastTab == Def.CALL_TAB_ROUTE),
-                    badgeText = {
-                        val unreadCount = G.callVM.records.count { !it.read }
-                        if (unreadCount == 0) null else "$unreadCount"
+            tabItems = buildList {
+                add(
+                    TabItem(
+                        route = Def.CALL_TAB_ROUTE,
+                        label = ctx.resources.getString(R.string.call),
+                        icon = R.drawable.ic_call,
+                        isSelected = mutableStateOf(lastTab == Def.CALL_TAB_ROUTE),
+                        badgeText = {
+                            val unreadCount = G.callVM.records.count { !it.read }
+                            if (unreadCount == 0) null else "$unreadCount"
+                        }
+                    ) {
+                        HistoryScreen(G.callVM)
                     }
-                ) {
-                    HistoryScreen(G.callVM)
-                },
-                TabItem(
-                    route = Def.SMS_TAB_ROUTE,
-                    label = ctx.resources.getString(R.string.sms),
-                    icon = R.drawable.ic_sms,
-                    isSelected = mutableStateOf(lastTab == Def.SMS_TAB_ROUTE),
-                    badgeText = {
-                        val unreadCount = G.smsVM.records.count { !it.read }
-                        if (unreadCount == 0) null else "$unreadCount"
-                    },
-                ) {
-                    HistoryScreen(G.smsVM)
-                },
-                TabItem(
-                    route = Def.SETTING_TAB_ROUTE,
-                    label = ctx.resources.getString(R.string.setting),
-                    icon = R.drawable.ic_settings,
-                    isSelected = mutableStateOf(lastTab == Def.SETTING_TAB_ROUTE),
-                    badgeText = { null },
-                ) {
-                    SettingScreen()
+                )
+                if (!CallOnly.enabled) {
+                    add(
+                        TabItem(
+                            route = Def.SMS_TAB_ROUTE,
+                            label = ctx.resources.getString(R.string.sms),
+                            icon = R.drawable.ic_sms,
+                            isSelected = mutableStateOf(lastTab == Def.SMS_TAB_ROUTE),
+                            badgeText = {
+                                val unreadCount = G.smsVM.records.count { !it.read }
+                                if (unreadCount == 0) null else "$unreadCount"
+                            },
+                        ) {
+                            HistoryScreen(G.smsVM)
+                        }
+                    )
                 }
-            )
+                add(
+                    TabItem(
+                        route = Def.SETTING_TAB_ROUTE,
+                        label = ctx.resources.getString(R.string.setting),
+                        icon = R.drawable.ic_settings,
+                        isSelected = mutableStateOf(lastTab == Def.SETTING_TAB_ROUTE),
+                        badgeText = { null },
+                    ) {
+                        SettingScreen()
+                    }
+                )
+            }
         )
 
         setContent {
